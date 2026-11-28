@@ -1,5 +1,5 @@
-// Dasar semua buku. Tiap jenis buku menentukan sendiri harga akhir dan
-// keterangannya, jadi tidak perlu lagi field "jenis" dan switch.
+// Dasar semua buku. Setiap turunan menentukan sendiri harga akhir
+// dan keterangannya.
 abstract class Buku {
     private final String judul;
     private final String penulis;

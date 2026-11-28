@@ -1,32 +1,25 @@
 # Laporan Refactor Toko Buku
 
-**Nama:** Nathaniel Adelio
-**NIM:** 2581035
-**Tugas:** Refactor `TokoBukuKotor.java` agar memenuhi prinsip SOLID tanpa mengubah keluaran.
+Nama: Nathaniel Adelio
+NIM: 2581035
 
-## Cara menjalankan
+Tugas ini adalah merapikan `TokoBukuKotor.java` supaya sesuai prinsip SOLID, tapi keluarannya tidak boleh berubah sedikit pun. Program akhirnya dijalankan dari `main` di `src/TokoBukuSolid.java`.
 
-Buka folder ini di IntelliJ, lalu jalankan `main` di class `TokoBukuSolid` (`src/TokoBukuSolid.java`).
+Keluaran program awal saya simpan di `keluaran-asli.txt`. Setiap selesai satu commit, saya jalankan lagi programnya dan saya cocokkan dengan file itu. Hasilnya selalu sama.
 
-Keluaran program awal disimpan di `keluaran-asli.txt`. Pada setiap commit, keluaran program sudah saya bandingkan dengan berkas itu dan hasilnya sama persis.
+Urutan pengerjaannya saya buat satu commit per prinsip:
 
-## Riwayat commit
+1. Commit pertama berisi `TokoBukuKotor.java` apa adanya.
+2. S: class `Toko` dipecah.
+3. O: `switch` dan `if` untuk jenis buku dan metode bayar diganti polimorfisme.
+4. L: menghapus method yang melempar `UnsupportedOperationException`.
+5. I: membuat interface `BisaDikirim` dan `BisaDiunduh`.
+6. D: dependensi `Kasir` masuk lewat constructor, `main` pindah ke `TokoBukuSolid`, lalu `TokoBukuKotor.java` dihapus.
+7. Laporan ini.
 
-| Commit | Isi |
-|---|---|
-| 1 | `TokoBukuKotor.java` apa adanya + `keluaran-asli.txt` |
-| 2 | S: class `Toko` dipecah per tanggung jawab |
-| 3 | O: `switch`/`if` jenis buku dan metode bayar diganti polimorfisme |
-| 4 | L: subclass tidak lagi melempar `UnsupportedOperationException` |
-| 5 | I: peran dipecah menjadi `BisaDikirim` dan `BisaDiunduh` |
-| 6 | D: `Kasir` menerima dependensi lewat constructor, `main` pindah ke `TokoBukuSolid`, `TokoBukuKotor.java` dihapus |
-| 7 | Laporan ini |
+## S (Single Responsibility Principle)
 
----
-
-## S — Single Responsibility Principle
-
-**(a) Kode awal yang melanggar**
+Kode awal:
 
 ```java
 class Toko {
@@ -44,21 +37,19 @@ class Toko {
 }
 ```
 
-**(b) Masalahnya**
+Menurut saya `Toko` ini kerjanya kebanyakan. Satu class mengurus keranjang, hitung ongkir, harga akhir, metode bayar, cetak struk, simpan riwayat, kirim email, sampai format rupiah. Jadi kalau nanti tampilan struk mau diganti, saya harus buka class yang sama dengan class yang menghitung ongkir. Perubahan kecil di satu bagian bisa saja merusak bagian lain yang sebenarnya tidak ada hubungannya.
 
-Class `Toko` mengerjakan terlalu banyak hal sekaligus. Ia menyimpan isi keranjang, menghitung ongkir dan harga akhir, mengenal semua metode bayar, mencetak struk, menyimpan riwayat, mengirim email, dan memformat rupiah. Akibatnya ada banyak alasan berbeda untuk mengubah satu class yang sama. Contohnya, mengganti tampilan struk dan mengganti tarif ongkir sama-sama harus menyentuh `Toko`, sehingga perubahan kecil berisiko merusak bagian lain.
+Setelah dipecah:
 
-**(c) Hasil refactor**
+- `Keranjang` menyimpan buku dan menghitung total belanja serta total berat.
+- `StrukPrinter` cuma mencetak struk.
+- `Kasir` mengatur urutan checkout: hitung bayar, cetak, simpan riwayat, kirim notifikasi.
+- `Rupiah` jadi satu-satunya tempat format uang.
+- `EmailSender` dan `FileRiwayat` sekarang punya file sendiri.
 
-- `Keranjang`: menyimpan buku, menjumlahkan total belanja dan total berat.
-- `StrukPrinter`: hanya mencetak struk.
-- `Kasir`: hanya mengatur alur checkout (hitung bayar, cetak, simpan riwayat, kirim notifikasi).
-- `Rupiah`: satu-satunya tempat aturan format uang.
-- `EmailSender`, `FileRiwayat`: masing-masing di berkasnya sendiri.
+## O (Open/Closed Principle)
 
-## O — Open/Closed Principle
-
-**(a) Kode awal yang melanggar**
+Kode awal:
 
 ```java
 int hargaAkhir(Buku b) {
@@ -86,21 +77,13 @@ int totalBayar(String metode, int totalBelanja) {
 }
 ```
 
-**(b) Masalahnya**
+Masalahnya kelihatan kalau toko mau menambah sesuatu. Misalnya ada buku komik atau metode bayar QRIS. Saya harus mengedit `hargaAkhir`, `keterangan`, `namaMetode`, `totalBayar`, dan pengecekan `jenis` di `checkout`, padahal semua kode itu sudah berjalan benar. Kalau ada satu `case` yang lupa ditambah, program tidak error, tapi diam-diam masuk ke `default` dan hasilnya salah. Jenis buku dan metode bayar juga cuma `String`, jadi salah ketik seperti `"EWALET"` baru ketahuan waktu program jalan.
 
-Setiap kali toko menambah jenis buku baru (misalnya buku komik) atau metode bayar baru (misalnya QRIS), saya harus membuka dan mengubah kode lama: `hargaAkhir`, `keterangan`, `namaMetode`, `totalBayar`, dan pengecekan `jenis` di `checkout`. Kode yang sudah berjalan benar terpaksa diedit, dan kalau satu `case` terlupa, program tetap jalan tetapi hasilnya salah (jatuh ke `default`). Jenis buku dan metode bayar juga hanya berupa `String`, jadi salah ketik seperti `"EWALET"` tidak ketahuan saat compile.
+Yang saya ubah: `Buku` saya jadikan abstract class dengan method `hargaAkhir()` dan `keterangan()`. `BukuCetak`, `BukuDigital`, dan `BukuAudio` mengisi method itu sesuai aturannya masing-masing, jadi field `jenis` tidak perlu lagi. Untuk pembayaran saya buat interface `MetodeBayar` (`nama()` dan `totalBayar()`) dengan class `Tunai`, `Transfer`, dan `EWallet`. Sekarang kalau ada jenis buku atau metode bayar baru, cukup tambah class baru tanpa mengubah class yang lama.
 
-**(c) Hasil refactor**
+## L (Liskov Substitution Principle)
 
-- `Buku` menjadi abstract class dengan method `hargaAkhir()` dan `keterangan()`.
-- `BukuCetak`, `BukuDigital`, `BukuAudio` masing-masing menentukan harga akhir dan keterangannya sendiri. Field `jenis` dihapus.
-- Interface `MetodeBayar` (`nama()`, `totalBayar()`) dengan implementasi `Tunai`, `Transfer`, `EWallet`.
-
-Sekarang jenis buku atau metode bayar baru cukup ditambah sebagai class baru, tanpa mengubah class yang sudah ada.
-
-## L — Liskov Substitution Principle
-
-**(a) Kode awal yang melanggar**
+Kode awal:
 
 ```java
 public int getBeratGram() {
@@ -116,19 +99,13 @@ public String linkUnduh() {
 }
 ```
 
-**(b) Masalahnya**
+Lewat `Produk`, setiap buku seolah-olah punya berat, link unduh, dan durasi. Kenyataannya tidak begitu. Buku digital yang ditanya beratnya malah melempar exception, dan buku cetak juga crash kalau diminta link unduh. Akibatnya buku tidak bisa dipakai dengan aman di semua tempat yang menerima `Produk`. Pemanggil harus cek jenisnya dulu, artinya janji dari tipe induknya tidak bisa dipegang.
 
-`Buku` berjanji lewat `Produk` bahwa setiap buku punya `getBeratGram()`, `linkUnduh()`, dan `getDurasiMenit()`. Kenyataannya, buku digital akan melempar exception kalau ditanya beratnya, dan buku cetak akan melempar exception kalau diminta link unduhnya. Jadi sebuah buku tidak bisa dipakai dengan aman di semua tempat yang menerima `Produk`. Pemanggil harus tahu dulu jenis bukunya supaya program tidak crash. Itu artinya janji di tipe induk tidak bisa dipercaya.
+Perbaikannya: semua method yang melempar `UnsupportedOperationException` saya hapus. `getBeratGram()` sekarang hanya ada di `BukuCetak`, sedangkan `linkUnduh()` hanya ada di `BukuDigital` dan `BukuAudio`. Isi `Buku` tinggal hal yang memang dimiliki semua buku, yaitu judul, penulis, harga, harga akhir, dan keterangan. Jadi subclass mana pun bisa dipakai sebagai `Buku` tanpa tiba-tiba crash.
 
-**(c) Hasil refactor**
+## I (Interface Segregation Principle)
 
-- Method yang melempar `UnsupportedOperationException` dihapus seluruhnya.
-- `getBeratGram()` hanya ada di `BukuCetak`; `linkUnduh()` hanya ada di `BukuDigital` dan `BukuAudio`.
-- `Buku` hanya menjanjikan hal yang benar-benar dimiliki semua buku: judul, penulis, harga, harga akhir, dan keterangan. Setiap subclass bisa menggantikan `Buku` tanpa kejutan.
-
-## I — Interface Segregation Principle
-
-**(a) Kode awal yang melanggar**
+Kode awal:
 
 ```java
 interface Produk {
@@ -141,21 +118,13 @@ interface Produk {
 }
 ```
 
-**(b) Masalahnya**
+`Produk` ini terlalu gemuk. Setiap class yang mengimplementasikannya dipaksa punya method yang tidak cocok untuknya, dan akhirnya diisi exception. Dari sisi pemakai juga repot, karena tidak ada cara untuk langsung mengambil "buku yang bisa dikirim saja". Setiap kali harus cek `b.jenis.equals("CETAK")` dulu.
 
-`Produk` adalah interface gemuk. Setiap class yang mengimplementasikannya dipaksa menyediakan method yang tidak relevan baginya, dan ujung-ujungnya diisi exception. Pengguna interface juga tidak bisa meminta "beri saya semua yang bisa dikirim" saja. Mereka harus memeriksa jenis buku satu per satu (`b.jenis.equals("CETAK")`) sebelum memanggil method yang aman.
+Solusi saya adalah memecahnya jadi dua interface kecil. `BisaDikirim` berisi `getBeratGram()` dan dipakai `BukuCetak`. `BisaDiunduh` berisi `linkUnduh()` dan dipakai `BukuDigital` serta `BukuAudio`. Supaya `Keranjang` tahu buku mana yang dikirim dan mana yang diunduh tanpa `instanceof`, saya menambah interface `PencatatPeran`. Setiap buku mendaftarkan perannya sendiri lewat `daftarkanPeran()`. Dengan begitu `StrukPrinter` cukup memanggil `keranjang.totalBerat()` dan `keranjang.getUnduhan()`. Interface `Produk` akhirnya saya hapus karena bagian umumnya sudah ada di `Buku`.
 
-**(c) Hasil refactor**
+## D (Dependency Inversion Principle)
 
-- `BisaDikirim` (`getBeratGram()`): diimplementasikan oleh `BukuCetak`.
-- `BisaDiunduh` (`linkUnduh()`): diimplementasikan oleh `BukuDigital` dan `BukuAudio`.
-- `PencatatPeran`: setiap buku mendaftarkan perannya sendiri ke `Keranjang` lewat `daftarkanPeran()`. Keranjang lalu menyimpan daftar `BisaDikirim` dan `BisaDiunduh` secara terpisah.
-- `StrukPrinter` cukup memakai `keranjang.totalBerat()` dan `keranjang.getUnduhan()`, tanpa `instanceof` dan tanpa memeriksa jenis buku.
-- Interface `Produk` dihapus, karena bagian umumnya sudah ada di `Buku`.
-
-## D — Dependency Inversion Principle
-
-**(a) Kode awal yang melanggar**
+Kode awal:
 
 ```java
 class Toko {
@@ -166,18 +135,10 @@ class Toko {
 }
 ```
 
-**(b) Masalahnya**
+Di sini class yang mengurus checkout membuat sendiri `EmailSender` dan `FileRiwayat` dengan `new`, jadi dia terikat langsung ke class konkretnya. Kalau suatu saat notifikasinya mau lewat WhatsApp atau riwayatnya disimpan ke database, kode checkout harus ikut diubah. Selain itu, checkout jadi susah diuji karena tidak bisa diberi pengganti palsu yang tidak benar-benar mengirim email.
 
-Class tingkat tinggi yang memproses checkout langsung membuat sendiri class detailnya dengan `new`. Ia terikat ke `EmailSender` dan `FileRiwayat`. Kalau toko ingin mengirim notifikasi lewat WhatsApp atau menyimpan riwayat ke database, kode checkout harus diubah. Checkout juga sulit diuji, karena tidak bisa diberi pengganti palsu yang tidak benar-benar mengirim email.
+Saya membuat dua interface, `PenyimpanRiwayat` (diimplementasikan `FileRiwayat`) dan `PengirimNotifikasi` (diimplementasikan `EmailSender`). `Kasir` sekarang menerima `StrukPrinter`, `PenyimpanRiwayat`, dan `PengirimNotifikasi` dari constructor, dan tidak memanggil `new` sendiri. Semua object itu dirakit di satu tempat saja, yaitu `main` di `TokoBukuSolid`.
 
-**(c) Hasil refactor**
+## Yang sengaja tidak saya buat abstraksi (YAGNI/KISS)
 
-- Interface `PenyimpanRiwayat` (diimplementasikan `FileRiwayat`) dan `PengirimNotifikasi` (diimplementasikan `EmailSender`).
-- `Kasir` menerima `StrukPrinter`, `PenyimpanRiwayat`, dan `PengirimNotifikasi` lewat constructor, dan tidak memanggil `new` sendiri.
-- `TokoBukuSolid.main` adalah satu-satunya tempat object-object itu dirakit dengan `new`.
-
----
-
-## Bagian yang sengaja tidak diberi abstraksi (YAGNI/KISS)
-
-Tidak semua hal perlu dijadikan interface. `StrukPrinter` sengaja tetap class biasa, karena saat ini hanya ada satu bentuk struk (teks ke layar). Tugas juga hanya mewajibkan interface untuk riwayat dan notifikasi, jadi interface `Printer` hanya akan menambah berkas tanpa manfaat nyata. `Rupiah` cukup berupa satu method statis, karena format uang tidak punya variasi. Aturan ongkir (Rp5.000 per 500 gram) tetap di dalam `BukuCetak` dan tidak dipecah menjadi strategi ongkir tersendiri, karena hanya buku cetak yang memakainya dan aturannya cuma satu. `Keranjang` juga tidak saya beri interface, dan saya tidak membuat factory untuk membuat buku. Interface `Produk` saya hapus, karena abstract class `Buku` sudah cukup. Kalau nanti benar-benar ada kebutuhan baru, misalnya struk PDF atau tarif ongkir berbeda per kurir, barulah abstraksi itu ditambahkan. Sebelum itu, kode yang sederhana lebih mudah dibaca dan dirawat.
+Ada beberapa bagian yang sengaja saya biarkan sederhana. `StrukPrinter` tetap class biasa karena sejauh ini struknya cuma satu macam, yaitu teks di layar. Tugas juga hanya mewajibkan interface untuk riwayat dan notifikasi, jadi interface printer hanya akan menambah file. `Rupiah` cukup satu method statis karena format uangnya cuma satu. Hitungan ongkir (Rp5.000 per 500 gram) saya taruh langsung di `BukuCetak`, karena yang pakai cuma buku cetak dan aturannya juga cuma satu. `Keranjang` tidak saya buatkan interface, dan saya tidak membuat factory untuk membuat buku. `Produk` saya hapus karena `Buku` sudah cukup. Kalau nanti memang ada kebutuhan baru, misalnya struk PDF atau ongkir yang beda per kurir, baru abstraksinya ditambahkan. Untuk sekarang kode yang sederhana lebih gampang dibaca.

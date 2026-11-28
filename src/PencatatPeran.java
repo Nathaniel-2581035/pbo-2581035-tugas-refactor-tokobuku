@@ -1,5 +1,5 @@
 // Tempat sebuah buku mendaftarkan perannya sendiri (dikirim / diunduh),
-// sehingga pemanggil tidak perlu memeriksa tipe buku dengan instanceof.
+// sehingga pemanggil tidak perlu memeriksa tipe buku satu per satu.
 interface PencatatPeran {
     void catatDikirim(BisaDikirim buku);
 

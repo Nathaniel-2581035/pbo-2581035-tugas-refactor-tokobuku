@@ -6,16 +6,8 @@ class BukuDigital extends Buku {
         this.ukuranMB = ukuranMB;
     }
 
-    public int getBeratGram() {
-        throw new UnsupportedOperationException(getJudul() + " tidak punya berat");
-    }
-
     public String linkUnduh() {
         return "https://toko.buku/ebook/" + slug();
-    }
-
-    public int getDurasiMenit() {
-        throw new UnsupportedOperationException(getJudul() + " bukan buku audio");
     }
 
     @Override

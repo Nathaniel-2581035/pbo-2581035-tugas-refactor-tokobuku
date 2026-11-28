@@ -6,16 +6,8 @@ class BukuAudio extends Buku {
         this.durasiMenit = durasiMenit;
     }
 
-    public int getBeratGram() {
-        throw new UnsupportedOperationException(getJudul() + " tidak punya berat");
-    }
-
     public String linkUnduh() {
         return "https://toko.buku/audio/" + slug();
-    }
-
-    public int getDurasiMenit() {
-        return durasiMenit;
     }
 
     @Override

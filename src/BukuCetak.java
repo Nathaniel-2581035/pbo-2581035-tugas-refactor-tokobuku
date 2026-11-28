@@ -10,14 +10,6 @@ class BukuCetak extends Buku {
         return beratGram;
     }
 
-    public String linkUnduh() {
-        throw new UnsupportedOperationException(getJudul() + " tidak bisa diunduh");
-    }
-
-    public int getDurasiMenit() {
-        throw new UnsupportedOperationException(getJudul() + " bukan buku audio");
-    }
-
     int hitungOngkir() {
         int kelipatan = (beratGram + 499) / 500;
         return kelipatan * 5000;

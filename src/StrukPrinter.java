@@ -17,15 +17,17 @@ class StrukPrinter {
         int totalBerat = 0;
         for (Buku b : keranjang.getDaftar()) {
             if (b instanceof BukuCetak) {
-                totalBerat += b.getBeratGram();
+                totalBerat += ((BukuCetak) b).getBeratGram();
             }
         }
         System.out.println("Berat kiriman : " + totalBerat + " gram");
 
         System.out.println("-------------- LINK UNDUH ---------------");
         for (Buku b : keranjang.getDaftar()) {
-            if (!(b instanceof BukuCetak)) {
-                System.out.println(b.linkUnduh());
+            if (b instanceof BukuDigital) {
+                System.out.println(((BukuDigital) b).linkUnduh());
+            } else if (b instanceof BukuAudio) {
+                System.out.println(((BukuAudio) b).linkUnduh());
             }
         }
         System.out.println("-----------------------------------------");

@@ -1,21 +1,14 @@
-class Buku implements Produk {
-    String jenis;            // "CETAK", "DIGITAL", atau "AUDIO"
-    String judul;
-    String penulis;
-    int harga;
-    int beratGram;
-    double ukuranMB;
-    int durasiMenit;
+// Dasar semua buku. Tiap jenis buku menentukan sendiri harga akhir dan
+// keterangannya, jadi tidak perlu lagi field "jenis" dan switch.
+abstract class Buku implements Produk {
+    private final String judul;
+    private final String penulis;
+    private final int harga;
 
-    Buku(String jenis, String judul, String penulis, int harga,
-         int beratGram, double ukuranMB, int durasiMenit) {
-        this.jenis = jenis;
+    Buku(String judul, String penulis, int harga) {
         this.judul = judul;
         this.penulis = penulis;
         this.harga = harga;
-        this.beratGram = beratGram;
-        this.ukuranMB = ukuranMB;
-        this.durasiMenit = durasiMenit;
     }
 
     public String getJudul() {
@@ -30,27 +23,11 @@ class Buku implements Produk {
         return harga;
     }
 
-    public int getBeratGram() {
-        if (!jenis.equals("CETAK")) {
-            throw new UnsupportedOperationException(judul + " tidak punya berat");
-        }
-        return beratGram;
+    protected String slug() {
+        return judul.toLowerCase().replace(' ', '-');
     }
 
-    public String linkUnduh() {
-        String slug = judul.toLowerCase().replace(' ', '-');
-        if (jenis.equals("DIGITAL")) {
-            return "https://toko.buku/ebook/" + slug;
-        } else if (jenis.equals("AUDIO")) {
-            return "https://toko.buku/audio/" + slug;
-        }
-        throw new UnsupportedOperationException(judul + " tidak bisa diunduh");
-    }
+    abstract int hargaAkhir();
 
-    public int getDurasiMenit() {
-        if (!jenis.equals("AUDIO")) {
-            throw new UnsupportedOperationException(judul + " bukan buku audio");
-        }
-        return durasiMenit;
-    }
+    abstract String keterangan();
 }

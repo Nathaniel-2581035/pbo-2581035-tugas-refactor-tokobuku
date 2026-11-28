@@ -1,6 +1,6 @@
 // Dasar semua buku. Tiap jenis buku menentukan sendiri harga akhir dan
 // keterangannya, jadi tidak perlu lagi field "jenis" dan switch.
-abstract class Buku implements Produk {
+abstract class Buku {
     private final String judul;
     private final String penulis;
     private final int harga;
@@ -30,4 +30,7 @@ abstract class Buku implements Produk {
     abstract int hargaAkhir();
 
     abstract String keterangan();
+
+    // Buku memberi tahu perannya sendiri: dikirim, diunduh, atau keduanya.
+    abstract void daftarkanPeran(PencatatPeran pencatat);
 }

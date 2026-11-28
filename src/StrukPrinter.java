@@ -14,21 +14,11 @@ class StrukPrinter {
         System.out.println("Metode bayar  : " + metode.nama());
         System.out.println("Total bayar   : " + Rupiah.format(bayar));
 
-        int totalBerat = 0;
-        for (Buku b : keranjang.getDaftar()) {
-            if (b instanceof BukuCetak) {
-                totalBerat += ((BukuCetak) b).getBeratGram();
-            }
-        }
-        System.out.println("Berat kiriman : " + totalBerat + " gram");
+        System.out.println("Berat kiriman : " + keranjang.totalBerat() + " gram");
 
         System.out.println("-------------- LINK UNDUH ---------------");
-        for (Buku b : keranjang.getDaftar()) {
-            if (b instanceof BukuDigital) {
-                System.out.println(((BukuDigital) b).linkUnduh());
-            } else if (b instanceof BukuAudio) {
-                System.out.println(((BukuAudio) b).linkUnduh());
-            }
+        for (BisaDiunduh b : keranjang.getUnduhan()) {
+            System.out.println(b.linkUnduh());
         }
         System.out.println("-----------------------------------------");
     }

@@ -1,4 +1,4 @@
-class BukuCetak extends Buku {
+class BukuCetak extends Buku implements BisaDikirim {
     private final int beratGram;
 
     BukuCetak(String judul, String penulis, int harga, int beratGram) {
@@ -6,6 +6,7 @@ class BukuCetak extends Buku {
         this.beratGram = beratGram;
     }
 
+    @Override
     public int getBeratGram() {
         return beratGram;
     }
@@ -23,5 +24,10 @@ class BukuCetak extends Buku {
     @Override
     String keterangan() {
         return beratGram + " gram, ongkir " + Rupiah.format(hitungOngkir());
+    }
+
+    @Override
+    void daftarkanPeran(PencatatPeran pencatat) {
+        pencatat.catatDikirim(this);
     }
 }
